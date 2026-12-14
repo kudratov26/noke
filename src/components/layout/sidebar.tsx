@@ -1,6 +1,15 @@
 "use client";
 
-import { Heart, Home, Library, ListMusic, Plus, Search, Sparkles } from "lucide-react";
+import {
+  Heart,
+  Home,
+  Library,
+  ListMusic,
+  Plus,
+  Search,
+  Sparkles,
+  Upload,
+} from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { InstallButton } from "@/components/install-button";
@@ -53,6 +62,13 @@ export function Sidebar() {
           >
             <ListMusic className="size-4" />
             Playlists
+          </Link>
+          <Link
+            href="/import"
+            className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-fog transition hover:bg-surface hover:text-cream"
+          >
+            <Upload className="size-4" />
+            Import playlist
           </Link>
         </div>
         <Suspense fallback={null}>
