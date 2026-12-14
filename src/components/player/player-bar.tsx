@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AlertCircle,
   Expand,
   ListMusic,
   Pause,
@@ -15,7 +16,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { Artwork } from "@/components/artwork";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/format";
@@ -39,6 +40,14 @@ export function PlayerBar() {
   const toggleShuffle = usePlayerStore((state) => state.toggleShuffle);
   const cycleRepeat = usePlayerStore((state) => state.cycleRepeat);
   const setNowPlayingOpen = usePlayerStore((state) => state.setNowPlayingOpen);
+  const error = usePlayerStore((state) => state.error);
+  const setError = usePlayerStore((state) => state.setError);
+
+  useEffect(() => {
+    if (!error) return;
+    const timeout = window.setTimeout(() => setError(null), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [error, setError]);
 
   if (!track) return null;
 
@@ -47,6 +56,23 @@ export function PlayerBar() {
 
   return (
     <div className="fixed right-0 bottom-16 left-0 z-40 border-t border-line/80 bg-coal/90 backdrop-blur-2xl md:bottom-0 md:left-64">
+      {error && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 border-b border-ember/25 bg-ember/10 px-4 py-2 text-xs text-ember"
+        >
+          <AlertCircle className="size-3.5 shrink-0" />
+          <span className="min-w-0 flex-1 truncate">{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            aria-label="Dismiss error"
+            className="shrink-0 rounded-full px-2 py-0.5 transition hover:bg-ember/20"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="absolute top-0 right-0 left-0 h-[2px] bg-line md:hidden">
         <div className="h-full bg-acid" style={{ width: `${progress}%` }} />
       </div>
