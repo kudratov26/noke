@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main
         className={cn(
-          "px-4 pt-20 pb-44 sm:px-6 md:pt-0 md:pl-64 md:pb-28",
+          "px-4 pt-20 pb-44 sm:px-6 md:pt-0 md:pb-28 md:pl-72",
           !currentTrack && "pb-24 md:pb-8",
         )}
       >
