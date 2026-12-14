@@ -19,6 +19,7 @@ import Link from "next/link";
 import { useEffect, type CSSProperties } from "react";
 import { Artwork } from "@/components/artwork";
 import { Equalizer } from "@/components/equalizer";
+import { LikeButton } from "@/components/library/like-button";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/format";
 import { useCurrentTrack, usePlayerStore } from "@/store/player";
@@ -108,16 +109,19 @@ export function NowPlaying() {
             </div>
 
             <div className="mt-7 flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <h1 className="truncate text-3xl font-semibold tracking-[-0.03em]">
-                  {track.title}
-                </h1>
-                <Link
-                  href={`/artist/${track.artist.id}`}
-                  className="mt-1 inline-block text-sm text-fog transition hover:text-cream"
-                >
-                  {track.artist.name}
-                </Link>
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0">
+                  <h1 className="truncate text-3xl font-semibold tracking-[-0.03em]">
+                    {track.title}
+                  </h1>
+                  <Link
+                    href={`/artist/${track.artist.id}`}
+                    className="mt-1 inline-block text-sm text-fog transition hover:text-cream"
+                  >
+                    {track.artist.name}
+                  </Link>
+                </div>
+                <LikeButton track={track} size="sm" className="mt-0.5" />
               </div>
               <span className="mt-1 shrink-0 text-xs text-fog">
                 {formatDuration(track.duration)}

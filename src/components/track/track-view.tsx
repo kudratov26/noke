@@ -4,6 +4,8 @@ import { BadgeCheck, ChevronLeft, ExternalLink, Heart } from "lucide-react";
 import Link from "next/link";
 import { AddToQueueButton } from "@/components/add-to-queue-button";
 import { Artwork } from "@/components/artwork";
+import { AddToPlaylistButton } from "@/components/library/add-to-playlist-button";
+import { LikeButton } from "@/components/library/like-button";
 import { PlayButton } from "@/components/play-button";
 import { EmptyState, PageError, PageLoading } from "@/components/states";
 import { TrackRow } from "@/components/track-row";
@@ -98,7 +100,9 @@ export function TrackView({ id }: { id: string }) {
                   Not streamable here
                 </span>
               )}
+              <LikeButton track={track} showLabel />
               <AddToQueueButton track={track} />
+              <AddToPlaylistButton track={track} variant="labeled" />
               {track.permalink && (
                 <a
                   href={`https://audius.co${track.permalink}`}

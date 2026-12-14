@@ -1,9 +1,11 @@
 "use client";
 
-import { Heart, Play } from "lucide-react";
+import { Play, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Artwork } from "@/components/artwork";
 import { Equalizer } from "@/components/equalizer";
+import { AddToPlaylistButton } from "@/components/library/add-to-playlist-button";
+import { LikeButton } from "@/components/library/like-button";
 import { formatCount, formatDuration } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { Track } from "@/lib/types";
@@ -14,11 +16,13 @@ export function TrackRow({
   tracks,
   index,
   showArtwork = true,
+  onRemove,
 }: {
   track: Track;
   tracks: Track[];
   index: number;
   showArtwork?: boolean;
+  onRemove?: () => void;
 }) {
   const currentTrack = useCurrentTrack();
   const isPlaying = usePlayerStore((state) => state.isPlaying);
@@ -89,14 +93,23 @@ export function TrackRow({
         {formatCount(track.playCount)} plays
       </span>
 
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          className="grid size-8 place-items-center rounded-full text-fog opacity-0 transition hover:text-ember group-hover:opacity-100"
-          aria-label={`Like ${track.title}`}
-        >
-          <Heart className="size-4" />
-        </button>
+      <div className="flex items-center gap-0.5">
+        <AddToPlaylistButton
+          track={track}
+          className="inline-flex opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+        />
+        <LikeButton track={track} size="sm" />
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="grid size-7 place-items-center rounded-full text-fog opacity-100 transition hover:text-ember sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            aria-label={`Remove ${track.title} from this playlist`}
+            title="Remove from playlist"
+          >
+            <Trash2 className="size-3.5" />
+          </button>
+        )}
         <span className="w-10 text-right text-xs text-fog tabular-nums">
           {formatDuration(track.duration)}
         </span>

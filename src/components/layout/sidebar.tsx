@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { ActiveSidebarNavLink, SidebarNavLink } from "./nav-link";
+import { SidebarPlaylists } from "./sidebar-playlists";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -53,6 +54,9 @@ export function Sidebar() {
             Playlists
           </Link>
         </div>
+        <Suspense fallback={null}>
+          <SidebarPlaylists />
+        </Suspense>
       </div>
 
       <div className="mt-auto">
