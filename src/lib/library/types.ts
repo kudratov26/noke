@@ -15,6 +15,15 @@ export interface LocalPlaylist {
   updatedAt: number;
 }
 
+export interface LocalFileRecord {
+  id: string;
+  name: string;
+  track: Track;
+  blob: Blob;
+  size: number;
+  addedAt: number;
+}
+
 export interface RecentTrack {
   id: string;
   track: Track;

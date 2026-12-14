@@ -11,8 +11,15 @@ import { EmptyState, PageError, PageLoading } from "@/components/states";
 import { TrackRow } from "@/components/track-row";
 import { useArtist, useTrack } from "@/hooks/use-catalog";
 import { formatCount, formatDuration } from "@/lib/format";
+import { isLocalFileTrack } from "@/lib/library/local-files";
+import { LocalTrackView } from "./local-track-view";
 
 export function TrackView({ id }: { id: string }) {
+  if (isLocalFileTrack(id)) return <LocalTrackView id={id} />;
+  return <CatalogTrackView id={id} />;
+}
+
+function CatalogTrackView({ id }: { id: string }) {
   const { data: track, isLoading, isError, refetch } = useTrack(id);
   const { data: artist } = useArtist(track?.artist.id ?? null);
 

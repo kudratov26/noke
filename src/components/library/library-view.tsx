@@ -1,9 +1,10 @@
 "use client";
 
-import { Clock3, Heart, ListMusic, Plus, ShieldCheck } from "lucide-react";
+import { Clock3, FolderOpen, Heart, ListMusic, Plus, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { LocalFilesView } from "@/components/library/local-files-view";
 import { LocalPlaylistCard } from "@/components/library/local-playlist-card";
 import { PlaylistFormDialog } from "@/components/library/playlist-form-dialog";
 import { PlayAllButton, ShufflePlayButton } from "@/components/play-all-button";
@@ -23,6 +24,7 @@ const tabs = [
   { id: "favorites", label: "Liked songs", icon: Heart },
   { id: "playlists", label: "Playlists", icon: ListMusic },
   { id: "recent", label: "Recent", icon: Clock3 },
+  { id: "files", label: "Your files", icon: FolderOpen },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -41,7 +43,7 @@ export function LibraryView() {
   const [createOpen, setCreateOpen] = useState(false);
 
   const recentTracks = recentRows?.map((row) => row.track);
-  const counts: Record<TabId, number | undefined> = {
+  const counts: Partial<Record<TabId, number | undefined>> = {
     favorites: liked?.length,
     playlists: playlists?.length,
     recent: recentRows?.length,
@@ -111,6 +113,7 @@ export function LibraryView() {
           <PlaylistsSection playlists={playlists} onCreate={() => setCreateOpen(true)} />
         )}
         {tab === "recent" && <RecentSection tracks={recentTracks} />}
+        {tab === "files" && <LocalFilesView />}
       </div>
 
       <PlaylistFormDialog
