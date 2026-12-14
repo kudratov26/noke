@@ -80,6 +80,55 @@ button {
   scrollbar-width: none;
 }
 
+input[type="range"].noke-range {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--color-acid) 0%,
+    var(--color-acid) var(--progress, 0%),
+    var(--color-line) var(--progress, 0%),
+    var(--color-line) 100%
+  );
+  cursor: pointer;
+}
+
+input[type="range"].noke-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: 9999px;
+  background: var(--color-cream);
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+input[type="range"].noke-range:hover::-webkit-slider-thumb,
+input[type="range"].noke-range:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+input[type="range"].noke-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-ink);
+  border-radius: 9999px;
+  background: var(--color-cream);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+input[type="range"].noke-range:hover::-moz-range-thumb,
+input[type="range"].noke-range:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }

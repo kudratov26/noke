@@ -1,0 +1,199 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { artworkCandidates } from "@/lib/artwork";
+import {
+  getAudioElement,
+  registerAudioElement,
+  setAudioVolume,
+} from "@/lib/audio-controller";
+import { useCurrentTrack, usePlayerStore } from "@/store/player";
+
+export function AudioEngine() {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const track = useCurrentTrack();
+  const isPlaying = usePlayerStore((state) => state.isPlaying);
+  const volume = usePlayerStore((state) => state.volume);
+  const muted = usePlayerStore((state) => state.muted);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.preload = "metadata";
+    registerAudioElement(audio);
+
+    const store = usePlayerStore.getState();
+    const storedVolume = window.localStorage.getItem("noke:volume");
+    const parsedVolume = storedVolume ? Number.parseFloat(storedVolume) : Number.NaN;
+    if (Number.isFinite(parsedVolume)) {
+      usePlayerStore.getState().setVolume(parsedVolume);
+    } else {
+      setAudioVolume(store.volume, store.muted);
+    }
+
+    const onTimeUpdate = () => {
+      const state = usePlayerStore.getState();
+      state.setCurrentTime(audio.currentTime);
+      if ("mediaSession" in navigator && state.duration > 0) {
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: state.duration,
+            playbackRate: audio.playbackRate || 1,
+            position: Math.min(audio.currentTime, state.duration),
+          });
+        } catch {
+          // Position state is optional and browsers can reject edge values.
+        }
+      }
+    };
+
+    const onLoadedMetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        usePlayerStore.getState().setDuration(audio.duration);
+      }
+    };
+
+    const onEnded = () => {
+      usePlayerStore.getState().handleTrackEnded();
+    };
+
+    const onError = () => {
+      if (!audio.src) return;
+      const state = usePlayerStore.getState();
+      state.setError("This track could not be streamed. Try another one.");
+      state.setIsPlaying(false);
+    };
+
+    const onPlaying = () => {
+      usePlayerStore.getState().setIsPlaying(true);
+    };
+
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    audio.addEventListener("durationchange", onLoadedMetadata);
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("error", onError);
+    audio.addEventListener("playing", onPlaying);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+      audio.removeEventListener("durationchange", onLoadedMetadata);
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
+      audio.removeEventListener("playing", onPlaying);
+      registerAudioElement(null);
+    };
+  }, []);
+
+  useEffect(() => {
+    const audio = getAudioElement();
+    if (!audio) return;
+    if (!track) {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      delete audio.dataset.trackId;
+      return;
+    }
+    if (audio.dataset.trackId === track.id) return;
+    audio.dataset.trackId = track.id;
+    audio.src = `/api/stream/${encodeURIComponent(track.id)}`;
+    usePlayerStore.getState().setCurrentTime(0);
+    usePlayerStore.getState().setDuration(track.duration);
+    usePlayerStore.getState().setError(null);
+    audio.load();
+  }, [track]);
+
+  useEffect(() => {
+    const audio = getAudioElement();
+    if (!audio || !track) return;
+    if (isPlaying) {
+      const promise = audio.play();
+      if (promise) {
+        promise.catch(() => {
+          // Autoplay can be blocked until the next direct user gesture.
+          usePlayerStore.getState().setIsPlaying(false);
+        });
+      }
+    } else {
+      audio.pause();
+    }
+  }, [isPlaying, track]);
+
+  useEffect(() => {
+    setAudioVolume(volume, muted);
+  }, [volume, muted]);
+
+  useEffect(() => {
+    if (!("mediaSession" in navigator) || !track) return;
+    const artwork = artworkCandidates(track.artwork, "large").map((src) => ({
+      src,
+      sizes: "1000x1000",
+      type: "image/jpeg",
+    }));
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: track.artist.name,
+      album: "Noke",
+      artwork,
+    });
+
+    navigator.mediaSession.setActionHandler("play", () =>
+      usePlayerStore.getState().setIsPlaying(true),
+    );
+    navigator.mediaSession.setActionHandler("pause", () =>
+      usePlayerStore.getState().setIsPlaying(false),
+    );
+    navigator.mediaSession.setActionHandler("nexttrack", () =>
+      usePlayerStore.getState().next(),
+    );
+    navigator.mediaSession.setActionHandler("previoustrack", () =>
+      usePlayerStore.getState().previous(),
+    );
+    navigator.mediaSession.setActionHandler("seekto", (details) => {
+      if (typeof details.seekTime === "number") {
+        usePlayerStore.getState().seek(details.seekTime);
+      }
+    });
+    navigator.mediaSession.setActionHandler("seekforward", (details) => {
+      const state = usePlayerStore.getState();
+      state.seek(state.currentTime + (details.seekOffset ?? 10));
+    });
+    navigator.mediaSession.setActionHandler("seekbackward", (details) => {
+      const state = usePlayerStore.getState();
+      state.seek(state.currentTime - (details.seekOffset ?? 10));
+    });
+
+    return () => {
+      navigator.mediaSession.metadata = null;
+      for (const action of [
+        "play",
+        "pause",
+        "nexttrack",
+        "previoustrack",
+        "seekto",
+        "seekforward",
+        "seekbackward",
+      ] as const) {
+        navigator.mediaSession.setActionHandler(action, null);
+      }
+    };
+  }, [track]);
+
+  useEffect(() => {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
+  }, [isPlaying]);
+
+  return (
+    <audio
+      ref={audioRef}
+      preload="metadata"
+      crossOrigin="anonymous"
+      className="hidden"
+      aria-hidden="true"
+    />
+  );
+}
