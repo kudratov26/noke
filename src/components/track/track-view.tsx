@@ -12,10 +12,13 @@ import { TrackRow } from "@/components/track-row";
 import { useArtist, useTrack } from "@/hooks/use-catalog";
 import { formatCount, formatDuration } from "@/lib/format";
 import { isLocalFileTrack } from "@/lib/library/local-files";
+import { isCcTrack } from "@/lib/openverse";
+import { CcTrackView } from "@/components/cc/cc-track-view";
 import { LocalTrackView } from "./local-track-view";
 
 export function TrackView({ id }: { id: string }) {
   if (isLocalFileTrack(id)) return <LocalTrackView id={id} />;
+  if (isCcTrack(id)) return <CcTrackView id={id} />;
   return <CatalogTrackView id={id} />;
 }
 

@@ -47,6 +47,33 @@ export function useArtist(id: string | null) {
   });
 }
 
+export function useCcSearch(query: string, page = 1) {
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: ["cc-search", trimmed, page],
+    queryFn: () => {
+      const params = new URLSearchParams({ page: String(page), limit: "24" });
+      if (trimmed) params.set("q", trimmed);
+      return apiFetch<{
+        tracks: Track[];
+        page: number;
+        pageCount: number;
+        resultCount: number;
+      }>(`/api/catalog/cc?${params}`);
+    },
+  });
+}
+
+export function useCcTrack(id: string | null) {
+  const ccId = id?.startsWith("cc-") ? id.slice(3) : null;
+  return useQuery({
+    queryKey: ["cc-track", ccId],
+    queryFn: () =>
+      apiFetch<{ track: Track }>(`/api/catalog/cc/${ccId}`).then((d) => d.track),
+    enabled: Boolean(ccId),
+  });
+}
+
 export function usePlaylist(id: string | null) {
   return useQuery({
     queryKey: ["playlist", id],

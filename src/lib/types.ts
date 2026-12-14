@@ -37,6 +37,8 @@ export interface Track {
   permalink?: string;
   description?: string;
   releaseDate?: string;
+  license?: string;
+  source?: string;
 }
 
 export interface Playlist {

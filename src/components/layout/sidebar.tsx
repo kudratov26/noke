@@ -6,6 +6,7 @@ import {
   Library,
   ListMusic,
   Plus,
+  Scale,
   Search,
   Sparkles,
   Upload,
@@ -20,6 +21,7 @@ import { SidebarPlaylists } from "./sidebar-playlists";
 const navItems = [
   { href: "/", label: "Home", icon: Home },
   { href: "/search", label: "Search", icon: Search },
+  { href: "/cc", label: "CC Music", icon: Scale },
   { href: "/library", label: "Library", icon: Library },
 ];
 
