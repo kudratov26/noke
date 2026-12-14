@@ -2,7 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { getLibraryDb } from "@/lib/library/db";
-import type { LocalPlaylist, RecentTrack } from "@/lib/library/types";
+import type { LocalFileRecord, LocalPlaylist, RecentTrack } from "@/lib/library/types";
 
 export function useLikedTracks() {
   return useLiveQuery(async () => {
@@ -45,6 +45,14 @@ export function useLocalPlaylist(id: string | null) {
     [id],
     undefined,
   );
+}
+
+export function useLocalFiles() {
+  return useLiveQuery<LocalFileRecord[]>(async () => {
+    const db = getLibraryDb();
+    if (!db) return [];
+    return db.localFiles.orderBy("addedAt").reverse().toArray();
+  }, []);
 }
 
 export function useRecentlyPlayed() {

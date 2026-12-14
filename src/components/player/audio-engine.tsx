@@ -8,6 +8,11 @@ import {
   setAudioVolume,
 } from "@/lib/audio-controller";
 import { recordPlay } from "@/lib/library/db";
+import {
+  getLocalFile,
+  isLocalFileTrack,
+  setLocalFileDuration,
+} from "@/lib/library/local-files";
 import { useCurrentTrack, usePlayerStore } from "@/store/player";
 
 export function AudioEngine() {
@@ -52,6 +57,10 @@ export function AudioEngine() {
     const onLoadedMetadata = () => {
       if (Number.isFinite(audio.duration) && audio.duration > 0) {
         usePlayerStore.getState().setDuration(audio.duration);
+        const currentTrackId = audio.dataset.trackId;
+        if (currentTrackId && isLocalFileTrack(currentTrackId)) {
+          void setLocalFileDuration(currentTrackId, audio.duration);
+        }
       }
     };
 
@@ -78,6 +87,7 @@ export function AudioEngine() {
     audio.addEventListener("playing", onPlaying);
 
     return () => {
+      revokeLocalUrl(audio);
       audio.pause();
       audio.removeEventListener("timeupdate", onTimeUpdate);
       audio.removeEventListener("loadedmetadata", onLoadedMetadata);
@@ -94,6 +104,7 @@ export function AudioEngine() {
     if (!audio) return;
     if (!track) {
       audio.pause();
+      revokeLocalUrl(audio);
       audio.removeAttribute("src");
       audio.load();
       delete audio.dataset.trackId;
@@ -101,10 +112,41 @@ export function AudioEngine() {
     }
     if (audio.dataset.trackId === track.id) return;
     audio.dataset.trackId = track.id;
-    audio.src = `/api/stream/${encodeURIComponent(track.id)}`;
     usePlayerStore.getState().setCurrentTime(0);
     usePlayerStore.getState().setDuration(track.duration);
     usePlayerStore.getState().setError(null);
+
+    if (isLocalFileTrack(track.id)) {
+      let cancelled = false;
+      void (async () => {
+        const record = await getLocalFile(track.id);
+        if (cancelled) return;
+        if (!record) {
+          usePlayerStore.getState().setError("This local file is no longer available.");
+          usePlayerStore.getState().setIsPlaying(false);
+          return;
+        }
+        revokeLocalUrl(audio);
+        const objectUrl = URL.createObjectURL(record.blob);
+        audio.dataset.localUrl = objectUrl;
+        audio.src = objectUrl;
+        audio.load();
+        if (usePlayerStore.getState().isPlaying) {
+          const promise = audio.play();
+          if (promise) {
+            promise.catch(() => {
+              usePlayerStore.getState().setIsPlaying(false);
+            });
+          }
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    revokeLocalUrl(audio);
+    audio.src = `/api/stream/${encodeURIComponent(track.id)}`;
     audio.load();
   }, [track]);
 
@@ -118,11 +160,16 @@ export function AudioEngine() {
     const audio = getAudioElement();
     if (!audio || !track) return;
     if (isPlaying) {
+      // Local files resolve their blob URL asynchronously; the track effect
+      // starts playback once the src is ready. Skip early play attempts here.
+      if (audio.dataset.trackId !== track.id || !audio.getAttribute("src")) return;
       const promise = audio.play();
       if (promise) {
-        promise.catch(() => {
-          // Autoplay can be blocked until the next direct user gesture.
-          usePlayerStore.getState().setIsPlaying(false);
+        promise.catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "NotAllowedError") {
+            // Autoplay blocked until the next direct user gesture.
+            usePlayerStore.getState().setIsPlaying(false);
+          }
         });
       }
     } else {
@@ -204,4 +251,12 @@ export function AudioEngine() {
       aria-hidden="true"
     />
   );
+}
+
+function revokeLocalUrl(audio: HTMLAudioElement) {
+  const url = audio.dataset.localUrl;
+  if (url) {
+    URL.revokeObjectURL(url);
+    delete audio.dataset.localUrl;
+  }
 }

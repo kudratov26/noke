@@ -1,6 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Track } from "@/lib/types";
-import type { LikedTrack, LocalPlaylist, RecentTrack } from "./types";
+import type { LikedTrack, LocalFileRecord, LocalPlaylist, RecentTrack } from "./types";
 
 const DB_NAME = "noke-library";
 const RECENT_LIMIT = 50;
@@ -9,6 +9,7 @@ class NokeLibraryDatabase extends Dexie {
   likedTracks!: Table<LikedTrack, string>;
   playlists!: Table<LocalPlaylist, string>;
   recentTracks!: Table<RecentTrack, string>;
+  localFiles!: Table<LocalFileRecord, string>;
 
   constructor() {
     super(DB_NAME);
@@ -16,6 +17,9 @@ class NokeLibraryDatabase extends Dexie {
       likedTracks: "id, likedAt",
       playlists: "id, updatedAt",
       recentTracks: "id, playedAt",
+    });
+    this.version(2).stores({
+      localFiles: "id, addedAt",
     });
   }
 }
