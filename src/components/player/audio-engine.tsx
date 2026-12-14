@@ -13,6 +13,7 @@ import {
   isLocalFileTrack,
   setLocalFileDuration,
 } from "@/lib/library/local-files";
+import { CC_TRACK_PREFIX, isCcTrack } from "@/lib/openverse";
 import { useCurrentTrack, usePlayerStore } from "@/store/player";
 
 export function AudioEngine() {
@@ -146,7 +147,9 @@ export function AudioEngine() {
     }
 
     revokeLocalUrl(audio);
-    audio.src = `/api/stream/${encodeURIComponent(track.id)}`;
+    audio.src = isCcTrack(track.id)
+      ? `/api/cc-stream/${encodeURIComponent(track.id.slice(CC_TRACK_PREFIX.length))}`
+      : `/api/stream/${encodeURIComponent(track.id)}`;
     audio.load();
   }, [track]);
 
