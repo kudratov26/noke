@@ -2,9 +2,9 @@
 
 import { Heart, Home, Library, ListMusic, Plus, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { Logo } from "@/components/logo";
-import { cn } from "@/lib/cn";
+import { ActiveSidebarNavLink, SidebarNavLink } from "./nav-link";
 
 const navItems = [
   { href: "/", label: "Home", icon: Home },
@@ -13,8 +13,6 @@ const navItems = [
 ];
 
 export function Sidebar() {
-  const pathname = usePathname();
-
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line/70 bg-coal/70 px-4 py-5 backdrop-blur-xl md:flex">
       <Link href="/" className="px-2" aria-label="Noke home">
@@ -22,25 +20,14 @@ export function Sidebar() {
       </Link>
 
       <nav className="mt-8 space-y-1" aria-label="Main">
-        {navItems.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                active
-                  ? "bg-cream text-ink"
-                  : "text-fog hover:bg-surface hover:text-cream",
-              )}
-            >
-              <Icon className="size-4" />
-              {label}
-            </Link>
-          );
-        })}
+        {navItems.map(({ href, label, icon }) => (
+          <Suspense
+            key={href}
+            fallback={<SidebarNavLink href={href} label={label} icon={icon} />}
+          >
+            <ActiveSidebarNavLink href={href} label={label} icon={icon} />
+          </Suspense>
+        ))}
       </nav>
 
       <div className="mt-7 border-t border-line/70 pt-5">

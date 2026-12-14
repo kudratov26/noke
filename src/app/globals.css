@@ -66,8 +66,12 @@ button {
 }
 
 /* Film-grain texture without an image asset. */
+.grain {
+  position: relative;
+}
+
 .grain::before {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 100;
   pointer-events: none;
@@ -78,6 +82,11 @@ button {
 
 .scrollbar-none {
   scrollbar-width: none;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 input[type="range"].noke-range {
