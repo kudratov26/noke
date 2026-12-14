@@ -3,6 +3,7 @@
 import { Heart, Home, Library, ListMusic, Plus, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { InstallButton } from "@/components/install-button";
 import { Logo } from "@/components/logo";
 import { ActiveSidebarNavLink, SidebarNavLink } from "./nav-link";
 import { SidebarPlaylists } from "./sidebar-playlists";
@@ -74,6 +75,9 @@ export function Sidebar() {
           >
             Powered by Audius
           </a>
+        </div>
+        <div className="mt-4 px-2">
+          <InstallButton />
         </div>
         <p className="mt-4 px-2 text-[10px] leading-4 text-fog/70">
           Local-first. No account. No tracking.
