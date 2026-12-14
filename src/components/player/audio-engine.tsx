@@ -7,10 +7,12 @@ import {
   registerAudioElement,
   setAudioVolume,
 } from "@/lib/audio-controller";
+import { recordPlay } from "@/lib/library/db";
 import { useCurrentTrack, usePlayerStore } from "@/store/player";
 
 export function AudioEngine() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const recordedTrackRef = useRef<string | null>(null);
   const track = useCurrentTrack();
   const isPlaying = usePlayerStore((state) => state.isPlaying);
   const volume = usePlayerStore((state) => state.volume);
@@ -104,6 +106,12 @@ export function AudioEngine() {
     usePlayerStore.getState().setDuration(track.duration);
     usePlayerStore.getState().setError(null);
     audio.load();
+  }, [track]);
+
+  useEffect(() => {
+    if (!track || recordedTrackRef.current === track.id) return;
+    recordedTrackRef.current = track.id;
+    void recordPlay(track);
   }, [track]);
 
   useEffect(() => {

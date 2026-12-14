@@ -1,8 +1,8 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
 import { Artwork } from "@/components/artwork";
+import { LikeButton } from "@/components/library/like-button";
 import { PlayButton } from "@/components/play-button";
 import { cn } from "@/lib/cn";
 import type { Track } from "@/lib/types";
@@ -38,29 +38,25 @@ export function TrackCard({
         <span className="absolute top-3 left-3 rounded-full bg-ink/60 px-2 py-1 text-[10px] font-medium tracking-wide text-cream/80 uppercase backdrop-blur">
           {track.genre}
         </span>
+        <LikeButton
+          track={track}
+          size="sm"
+          className="absolute top-2.5 right-2.5 bg-ink/60 backdrop-blur hover:bg-ink/80"
+        />
       </div>
-      <div className="mt-3 flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <Link
-            href={`/track/${track.id}`}
-            className="block truncate text-sm font-semibold tracking-tight transition hover:text-acid"
-          >
-            {track.title}
-          </Link>
-          <Link
-            href={`/artist/${track.artist.id}`}
-            className="mt-0.5 block truncate text-xs text-fog transition hover:text-cream"
-          >
-            {track.artist.name}
-          </Link>
-        </div>
-        <button
-          type="button"
-          className="mt-0.5 shrink-0 rounded-full p-1 text-fog opacity-0 transition hover:bg-surface hover:text-cream group-hover:opacity-100"
-          aria-label={`More options for ${track.title}`}
+      <div className="mt-3 min-w-0">
+        <Link
+          href={`/track/${track.id}`}
+          className="block truncate text-sm font-semibold tracking-tight transition hover:text-acid"
         >
-          <MoreHorizontal className="size-4" />
-        </button>
+          {track.title}
+        </Link>
+        <Link
+          href={`/artist/${track.artist.id}`}
+          className="mt-0.5 block truncate text-xs text-fog transition hover:text-cream"
+        >
+          {track.artist.name}
+        </Link>
       </div>
     </article>
   );

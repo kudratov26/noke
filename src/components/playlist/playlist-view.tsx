@@ -3,6 +3,7 @@
 import { ChevronLeft, ListMusic } from "lucide-react";
 import Link from "next/link";
 import { Artwork } from "@/components/artwork";
+import { LocalPlaylistView } from "@/components/library/local-playlist-view";
 import { PlayAllButton } from "@/components/play-all-button";
 import { EmptyState, PageError, PageLoading } from "@/components/states";
 import { TrackRow } from "@/components/track-row";
@@ -10,6 +11,11 @@ import { usePlaylist } from "@/hooks/use-catalog";
 import { formatCount, formatTotalDuration } from "@/lib/format";
 
 export function PlaylistView({ id }: { id: string }) {
+  if (id.startsWith("local-")) return <LocalPlaylistView id={id} />;
+  return <CatalogPlaylistView id={id} />;
+}
+
+function CatalogPlaylistView({ id }: { id: string }) {
   const { data: playlist, isLoading, isError, refetch } = usePlaylist(id);
 
   if (isLoading) return <PageLoading label="Loading playlist…" />;
