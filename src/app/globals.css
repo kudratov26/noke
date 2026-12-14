@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #08080a;
+  --color-coal: #0e0e11;
+  --color-surface: #17171b;
+  --color-elevated: #1f1f24;
+  --color-line: #2a2a30;
+  --color-cream: #f4f0e7;
+  --color-fog: #a3a19b;
+  --color-acid: #d7ff3f;
+  --color-ember: #ff6b4a;
+  --color-orchid: #b794ff;
+  --font-sans: var(--font-space);
+  --font-display: var(--font-serif);
+  --radius-card: 1.5rem;
+}
+
+:root {
+  color-scheme: dark;
+  --page-glow: radial-gradient(
+    80rem 40rem at 12% -8%,
+    rgba(215, 255, 63, 0.11),
+    transparent 60%
+  );
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  background: var(--color-ink);
+  scrollbar-color: var(--color-line) transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    var(--page-glow),
+    radial-gradient(60rem 40rem at 100% 0%, rgba(183, 148, 255, 0.07), transparent 60%),
+    var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-acid);
+  color: var(--color-ink);
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-acid);
+  outline-offset: 3px;
+}
+
+/* Film-grain texture without an image asset. */
+.grain::before {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  content: "";
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+@keyframes equalize {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
