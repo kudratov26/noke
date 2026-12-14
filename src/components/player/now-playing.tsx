@@ -3,6 +3,7 @@
 import {
   ChevronDown,
   ListMusic,
+  MicVocal,
   Pause,
   Play,
   Repeat,
@@ -16,15 +17,17 @@ import {
   VolumeX,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Artwork } from "@/components/artwork";
 import { Equalizer } from "@/components/equalizer";
 import { LikeButton } from "@/components/library/like-button";
+import { LyricsPanel } from "@/components/player/lyrics-panel";
 import { cn } from "@/lib/cn";
 import { formatDuration } from "@/lib/format";
 import { useCurrentTrack, usePlayerStore } from "@/store/player";
 
 export function NowPlaying() {
+  const [panelTab, setPanelTab] = useState<"queue" | "lyrics">("queue");
   const isOpen = usePlayerStore((state) => state.isNowPlayingOpen);
   const setOpen = usePlayerStore((state) => state.setNowPlayingOpen);
   const track = useCurrentTrack();
@@ -236,12 +239,46 @@ export function NowPlaying() {
 
           <section className="min-h-0 rounded-card border border-line/70 bg-coal/50 p-5 backdrop-blur sm:p-6">
             <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-2">
-                <ListMusic className="size-4 text-acid" />
-                <h2 className="text-sm font-semibold tracking-tight">Up next</h2>
-                <span className="text-xs text-fog">{Math.max(queue.length - 1, 0)}</span>
+              <div
+                className="flex items-center gap-1 rounded-full border border-line bg-ink/40 p-1"
+                role="tablist"
+                aria-label="Now playing panel"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelTab === "queue"}
+                  onClick={() => setPanelTab("queue")}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                    panelTab === "queue"
+                      ? "bg-cream text-ink"
+                      : "text-fog hover:text-cream",
+                  )}
+                >
+                  <ListMusic className="size-3.5" />
+                  Up next
+                  <span className="text-[10px] opacity-70">
+                    {Math.max(queue.length - 1, 0)}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={panelTab === "lyrics"}
+                  onClick={() => setPanelTab("lyrics")}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition",
+                    panelTab === "lyrics"
+                      ? "bg-cream text-ink"
+                      : "text-fog hover:text-cream",
+                  )}
+                >
+                  <MicVocal className="size-3.5" />
+                  Lyrics
+                </button>
               </div>
-              {queue.length > 1 && (
+              {panelTab === "queue" && queue.length > 1 && (
                 <button
                   type="button"
                   onClick={clearQueue}
@@ -253,7 +290,11 @@ export function NowPlaying() {
               )}
             </div>
 
-            {upcoming.length === 0 ? (
+            {panelTab === "lyrics" ? (
+              <div className="mt-5">
+                <LyricsPanel key={track.id} track={track} />
+              </div>
+            ) : upcoming.length === 0 ? (
               <p className="mt-8 text-sm leading-6 text-fog">
                 Nothing queued after this track. Start another mix to keep the music
                 going.
