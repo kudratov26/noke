@@ -21,6 +21,30 @@ test("imports a pasted track list into a local playlist", async ({ page }) => {
   });
 });
 
+test("reads YouTube metadata (title, channel, thumbnail) without audio access", async ({
+  page,
+  request,
+}) => {
+  const response = await request.get(
+    "/api/import/link?url=" +
+      encodeURIComponent("https://www.youtube.com/watch?v=dQw4w9WgXcQ"),
+  );
+  expect(response.status()).toBe(200);
+  const data = await response.json();
+  expect(data.source).toBe("youtube");
+  expect(data.title).toContain("Never Gonna Give You Up");
+  expect(data.author).toBe("Rick Astley");
+  expect(data.thumbnail).toContain("ytimg.com");
+
+  await page.goto("/import");
+  await page.getByLabel(/youtube link/i).fill("https://youtu.be/dQw4w9WgXcQ");
+  await page.getByRole("button", { name: "Read link" }).click();
+  await expect(page.getByText(/metadata only — audio stays on YouTube/i)).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByLabel(/track list to import/i)).toHaveValue(/Rick Astley/);
+});
+
 test("reads a public playlist link title without audio access", async ({
   page,
   request,
