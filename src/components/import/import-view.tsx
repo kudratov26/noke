@@ -13,11 +13,19 @@ import { createPlaylist, addTrackToPlaylist } from "@/lib/library/db";
 import type { ImportResult, Track } from "@/lib/types";
 
 interface LinkInfo {
-  source: "spotify" | "soundcloud";
+  source: "spotify" | "soundcloud" | "youtube";
   title: string;
   author: string;
+  authorUrl?: string;
+  thumbnail?: string;
   url: string;
 }
+
+const SOURCE_LABELS: Record<LinkInfo["source"], string> = {
+  spotify: "Spotify",
+  soundcloud: "SoundCloud",
+  youtube: "YouTube",
+};
 
 const SAMPLE = `Nova - Aurora
 LoFi Beats - Late Night Drive
@@ -52,6 +60,11 @@ export function ImportView() {
       );
       setLinkInfo(info);
       if (!playlistName) setPlaylistName(info.title);
+      // For a single YouTube video, seed the track list from its metadata so
+      // it can be matched to a legal stream here. Audio stays on YouTube.
+      if (info.source === "youtube" && !text) {
+        setText(`${info.author} - ${info.title}`);
+      }
     } catch (err) {
       setLinkError(err instanceof Error ? err.message : "Could not read that link.");
     } finally {
@@ -129,9 +142,9 @@ export function ImportView() {
           Bring your list, <span className="font-display italic">keep your taste.</span>
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-6 text-fog">
-          Paste a Spotify or SoundCloud link for its title, then paste the track list.
-          Noke matches each line against open catalogs — it only ever reads metadata,
-          never downloads or rehosts audio from other services.
+          Paste a Spotify, SoundCloud, or YouTube link for its title and channel, then
+          paste the track list. Noke matches each line against open catalogs — it only
+          ever reads metadata, never downloads or rehosts audio from other services.
         </p>
       </header>
 
@@ -147,8 +160,8 @@ export function ImportView() {
               onKeyDown={(event) => {
                 if (event.key === "Enter") void onFetchLink();
               }}
-              placeholder="https://open.spotify.com/playlist/…"
-              aria-label="Spotify or SoundCloud playlist link"
+              placeholder="https://www.youtube.com/watch?v=…"
+              aria-label="Spotify, SoundCloud, or YouTube link"
               className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-ink/60 px-3.5 text-sm outline-none transition placeholder:text-fog/60 focus:border-acid/70"
             />
             <button
@@ -168,15 +181,26 @@ export function ImportView() {
           )}
           {linkInfo && (
             <div className="mt-3 flex items-start gap-3 rounded-xl border border-acid/25 bg-acid/[0.05] px-3.5 py-3">
-              <Sparkles className="mt-0.5 size-4 shrink-0 text-acid" />
+              {linkInfo.thumbnail ? (
+                // eslint-disable-next-line @next/next/no-img-element -- YouTube thumbnails are remote metadata.
+                <img
+                  src={linkInfo.thumbnail}
+                  alt=""
+                  className="h-12 w-20 shrink-0 rounded-lg object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                <Sparkles className="mt-0.5 size-4 shrink-0 text-acid" />
+              )}
               <div className="min-w-0 text-xs leading-5">
                 <p className="font-medium text-cream">
-                  {linkInfo.source === "spotify" ? "Spotify" : "SoundCloud"} ·{" "}
-                  {linkInfo.title}
+                  {SOURCE_LABELS[linkInfo.source]} · {linkInfo.title}
                 </p>
                 <p className="text-fog">
                   {linkInfo.author ? `by ${linkInfo.author} · ` : ""}
-                  title imported — now paste the track list and match it.
+                  {linkInfo.source === "youtube"
+                    ? "metadata only — audio stays on YouTube. Seeded into the track list below for matching."
+                    : "title imported — now paste the track list and match it."}
                 </p>
               </div>
             </div>
@@ -226,9 +250,10 @@ export function ImportView() {
             </p>
           )}
           <p className="mt-4 text-[11px] leading-5 text-fog/70">
-            Platform note: Spotify and SoundCloud don&apos;t offer public playlist track
-            lists without developer credentials, so Noke imports titles and your pasted
-            lines — metadata only, matched to legal full-track streams.
+            Platform note: Spotify, SoundCloud, and YouTube don&apos;t offer public
+            playlist track lists without developer credentials, and YouTube audio
+            can&apos;t be extracted or streamed here. Noke imports titles/channels and
+            your pasted lines — metadata only, matched to legal full-track streams.
           </p>
         </section>
 

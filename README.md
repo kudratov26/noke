@@ -19,8 +19,9 @@ third-party trackers, no accounts, and no rehosting of copyrighted audio.
   IndexedDB (Dexie). Nothing leaves the browser.
 - **Your files** — drag-and-drop audio files stored locally and played in the
   same queue.
-- **Playlist import** — paste a Spotify/SoundCloud link (title via oEmbed,
-  metadata only) and a track list; Noke matches each line to legal streams.
+- **Playlist import** — paste a Spotify/SoundCloud/YouTube link (title, channel,
+  and thumbnail via oEmbed, metadata only) and a track list; Noke matches each
+  line to legal streams. YouTube audio itself is never fetched or streamed.
 - **Synced lyrics** — from LRCLIB, highlighted in time with playback.
 - **PWA** — installable, offline shell and fallback page; audio and API
   responses are never cached by the service worker.
